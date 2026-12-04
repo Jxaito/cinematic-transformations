@@ -1,7 +1,7 @@
 
 {
   "name": "Cinematic Transformations",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "manifest_version": 1,
   "description": "Transformaciones cinematográficas con sonido, partículas y sincronización multijugador",
   "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
@@ -15,7 +15,7 @@
   "action": {
     "title": "Cinematic Transformations",
     "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
-    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=04",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=041",
     "height": 800,
     "width": 380
   }
