@@ -1,1 +1,155 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><style>body{margin:0;background:#08050d;color:white;font:16px system-ui;display:grid;place-items:center;height:100vh}video{width:100%;height:100%;object-fit:contain}button{position:absolute;right:12px;top:12px;padding:8px;z-index:2}p{position:absolute;bottom:10px}</style><video autoplay muted playsinline controls></video><button>Cerrar</button><p></p><script type="module">import OBR from 'https://esm.sh/@owlbear-rodeo/sdk@2';const p=new URLSearchParams(location.search),v=document.querySelector('video');const close=()=>OBR.modal.close('local.cinematic/modal');document.querySelector('button').onclick=close;v.src=p.get('video');v.onerror=()=>document.querySelector('p').textContent='No se pudo reproducir el vídeo. Comprueba la URL.';OBR.onReady(()=>setTimeout(close,Math.max(1,Math.min(60,Number(p.get('duration'))||10))*1000));</script></html>
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    color: white;
+    font-family: system-ui, sans-serif;
+}
+
+#cinema {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    animation: aparecer 0.6s ease forwards;
+}
+
+video, img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+    object-position: center;
+}
+
+button {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    background: #00000060;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 10;
+    opacity: 0.5;
+}
+
+button:hover {
+    opacity: 1;
+    background: #000000b0;
+}
+
+#mensaje {
+    position: fixed;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    pointer-events: none;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes desaparecer {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="cinema"></div>
+<button id="cerrar" title="Cerrar">×</button>
+<p id="mensaje"></p>
+
+<script type="module">
+
+import OBR from 'https://esm.sh/@owlbear-rodeo/sdk@2';
+
+const params = new URLSearchParams(location.search);
+const url = params.get('video');
+const duration = Math.max(
+    1,
+    Math.min(60, Number(params.get('duration')) || 10)
+);
+
+const cinema = document.getElementById('cinema');
+const mensaje = document.getElementById('mensaje');
+
+let media;
+let closing = false;
+
+function close() {
+    if (closing) return;
+    closing = true;
+
+    cinema.style.animation =
+        'desaparecer 0.4s ease forwards';
+
+    setTimeout(() => {
+        OBR.modal.close('local.cinematic/modal');
+    }, 400);
+}
+
+document.getElementById('cerrar').onclick = close;
+
+if (url) {
+    const isGif = /\.gif(?:[?#]|$)/i.test(url);
+
+    if (isGif) {
+        media = document.createElement('img');
+    } else {
+        media = document.createElement('video');
+        media.autoplay = true;
+        media.muted = true;
+        media.playsInline = true;
+        media.controls = false;
+        media.preload = 'auto';
+    }
+
+    media.onerror = () => {
+        mensaje.textContent =
+            'No se pudo cargar la animación. Comprueba la URL.';
+    };
+
+    cinema.appendChild(media);
+    media.src = url;
+
+} else {
+    mensaje.textContent = 'No se ha indicado una animación.';
+}
+
+OBR.onReady(() => {
+    setTimeout(close, Math.max(0, duration * 1000 - 400));
+});
+
+</script>
+</body>
+</html>
