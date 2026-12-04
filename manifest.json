@@ -1,15 +1,22 @@
 
 {
   "name": "Cinematic Transformations",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "manifest_version": 1,
-  "description": "Transformaciones cinematográficas de personajes",
+  "description": "Transformaciones cinematográficas con sonido, partículas y sincronización multijugador",
   "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=04",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "Reproducir los efectos de sonido de las transformaciones"
+    }
+  ],
   "action": {
     "title": "Cinematic Transformations",
     "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
-    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=03",
-    "height": 600,
-    "width": 360
+    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=04",
+    "height": 800,
+    "width": 380
   }
 }
