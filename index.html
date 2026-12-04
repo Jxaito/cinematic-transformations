@@ -1,13 +1,321 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{background:#211b2c;color:#eee;font:14px system-ui;padding:16px}input,button{box-sizing:border-box;width:100%;padding:10px;margin:6px 0;border-radius:7px;border:1px solid #665579;background:#30263e;color:white}button{background:#6841a0;cursor:pointer}label{display:block;margin-top:8px}#status{white-space:pre-wrap}</style><h2>Cinematic Transformations</h2><p>Selecciona un token en el mapa.</p><label>Imagen transformada (URL HTTPS)<input id="image" type="url"></label><label>Vídeo MP4/WebM (URL HTTPS)<input id="video" type="url"></label><label>Duración (segundos)<input id="duration" type="number" min="1" max="60" value="10"></label><button id="go">Transformar</button><button id="back">Revertir token</button><button id="close">Cerrar cinemática</button><p id="status">Conectando…</p><script type="module">
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #211b2c;
+    color: #eee;
+    font: 14px system-ui;
+    padding: 16px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 7px;
+    border: 1px solid #665579;
+    background: #30263e;
+    color: white;
+}
+
+button {
+    background: #6841a0;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #8052bc;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+label {
+    display: block;
+    margin-top: 8px;
+}
+
+#status {
+    white-space: pre-wrap;
+    color: #cbb5ed;
+}
+
+.version {
+    color: #a68cc9;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Cinematic Transformations</h2>
+<p class="version">Versión 0.2</p>
+<p>Selecciona un token en el mapa.</p>
+
+<label>
+Imagen transformada (URL HTTPS)
+<input id="image" type="url">
+</label>
+
+<label>
+Animación GIF / MP4 / WebM
+<input id="video" type="url">
+</label>
+
+<label>
+Duración (segundos)
+<input id="duration" type="number"
+min="1" max="60" value="15">
+</label>
+
+<button id="go">Transformar</button>
+<button id="back">Revertir token</button>
+<button id="close">Cerrar cinemática</button>
+
+<p id="status">Conectando...</p>
+
+<script type="module">
+
 import OBR from 'https://esm.sh/@owlbear-rodeo/sdk@2';
-const $=id=>document.getElementById(id), key='local.cinematic/original', channel='local.cinematic/play';
-const status=s=>$('status').textContent=s;
-function url(id){const u=new URL($(id).value);if(u.protocol!=='https:')throw Error('Usa una URL HTTPS');return u.href;}
-async function selected(){const ids=await OBR.player.getSelection();if(!ids||ids.length!==1)throw Error('Selecciona exactamente un token');const [item]=await OBR.scene.items.getItems(ids);if(!item||item.type!=='IMAGE')throw Error('Selecciona una imagen');return item;}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-OBR.onReady(()=>{status('Conectado. Selecciona un token.');OBR.broadcast.onMessage(channel,async ({data})=>{try{await show(data)}catch(e){status(e.message)}});});
-async function show(data){await OBR.modal.open({id:'local.cinematic/modal',url:new URL('cinema.html?video='+encodeURIComponent(data.video)+'&duration='+data.duration,location.href).href,width:900,height:520});}
-$('go').onclick=async()=>{const b=$('go');b.disabled=true;try{const item=await selected(), image=url('image'), video=url('video'), duration=Math.max(1,Math.min(60,Number($('duration').value)||10));const data={video,duration};await OBR.broadcast.sendMessage(channel,data,{destination:'REMOTE'});await show(data);await wait(duration*1000);await OBR.scene.items.updateItems([item.id],items=>{for(const i of items){if(i.type==='IMAGE'){if(!i.metadata[key])i.metadata[key]=i.image;i.image={...i.image,url:image};}}});status('Transformación aplicada.');}catch(e){status(e.message)}finally{b.disabled=false}};
-$('back').onclick=async()=>{try{const item=await selected();if(!item.metadata[key])throw Error('No hay imagen original guardada');await OBR.scene.items.updateItems([item.id],items=>{for(const i of items){if(i.type==='IMAGE'&&i.metadata[key]){i.image=i.metadata[key];delete i.metadata[key];}}});status('Token restaurado.')}catch(e){status(e.message)}};
-$('close').onclick=()=>OBR.modal.close('local.cinematic/modal');
-</script></html>
+
+const $ = id => document.getElementById(id);
+
+const key = 'local.cinematic/original';
+const channel = 'local.cinematic/play';
+const storageKey = 'cinematic-settings-v02';
+
+const status = s => $('status').textContent = s;
+
+// GUARDAR CONFIGURACIÓN
+
+function saveSettings() {
+    try {
+        localStorage.setItem(storageKey, JSON.stringify({
+            image: $('image').value,
+            video: $('video').value,
+            duration: $('duration').value
+        }));
+    } catch (e) {
+        console.warn('No se pudo guardar', e);
+    }
+}
+
+// RECUPERAR CONFIGURACIÓN
+
+function loadSettings() {
+    const defaults = {
+        image: 'https://jxaito.github.io/cinematic-transformations/yoseidemonio3.png',
+        video: 'https://jxaito.github.io/cinematic-transformations/Yosei_transformacion_15s%20%281%29.webm',
+        duration: 15
+    };
+
+    let saved = {};
+
+    try {
+        saved = JSON.parse(
+            localStorage.getItem(storageKey) || '{}'
+        ) || {};
+    } catch (e) {
+        console.warn(e);
+    }
+
+    const settings = {...defaults, ...saved};
+
+    $('image').value = settings.image;
+    $('video').value = settings.video;
+    $('duration').value = settings.duration;
+}
+
+loadSettings();
+
+['image', 'video', 'duration'].forEach(id => {
+    $(id).addEventListener('input', saveSettings);
+});
+
+// VALIDAR URL
+
+function url(id) {
+    const u = new URL($(id).value);
+
+    if (u.protocol !== 'https:') {
+        throw Error('Usa una URL HTTPS');
+    }
+
+    return u.href;
+}
+
+// SELECCIONAR TOKEN
+
+async function selected() {
+    const ids = await OBR.player.getSelection();
+
+    if (!ids || ids.length !== 1) {
+        throw Error('Selecciona exactamente un token');
+    }
+
+    const [item] = await OBR.scene.items.getItems(ids);
+
+    if (!item || item.type !== 'IMAGE') {
+        throw Error('Selecciona una imagen');
+    }
+
+    return item;
+}
+
+const wait = ms => new Promise(
+    resolve => setTimeout(resolve, ms)
+);
+
+// CONEXIÓN CON OWLBEAR
+
+OBR.onReady(() => {
+
+    status('Conectado. Configuración cargada.');
+
+    OBR.broadcast.onMessage(channel, async ({data}) => {
+        try {
+            await show(data);
+        } catch (e) {
+            status(e.message);
+        }
+    });
+});
+
+// MOSTRAR CINEMÁTICA
+
+async function show(data) {
+
+    const cinemaURL = new URL('cinema.html', location.href);
+
+    cinemaURL.searchParams.set('video', data.video);
+    cinemaURL.searchParams.set('duration', data.duration);
+    cinemaURL.searchParams.set('v', '02');
+
+    await OBR.modal.open({
+        id: 'local.cinematic/modal',
+        url: cinemaURL.href,
+        width: 650,
+        height: 650
+    });
+}
+
+// TRANSFORMACIÓN
+
+$('go').onclick = async () => {
+
+    const b = $('go');
+    b.disabled = true;
+
+    try {
+
+        saveSettings();
+
+        const item = await selected();
+        const image = url('image');
+        const video = url('video');
+
+        const duration = Math.max(
+            1,
+            Math.min(60, Number($('duration').value) || 15)
+        );
+
+        const data = {video, duration};
+
+        status('Reproduciendo transformación...');
+
+        await OBR.broadcast.sendMessage(
+            channel,
+            data,
+            {destination: 'REMOTE'}
+        );
+
+        await show(data);
+
+        await wait(duration * 1000);
+
+        await OBR.scene.items.updateItems(
+            [item.id],
+            items => {
+                for (const i of items) {
+                    if (i.type === 'IMAGE') {
+
+                        if (!i.metadata[key]) {
+                            i.metadata[key] = i.image;
+                        }
+
+                        i.image = {
+                            ...i.image,
+                            url: image
+                        };
+                    }
+                }
+            }
+        );
+
+        status('Transformación aplicada.');
+
+    } catch (e) {
+        status(e.message);
+    } finally {
+        b.disabled = false;
+    }
+};
+
+// RESTAURAR TOKEN
+
+$('back').onclick = async () => {
+
+    try {
+
+        const item = await selected();
+
+        if (!item.metadata[key]) {
+            throw Error('No hay imagen original guardada');
+        }
+
+        await OBR.scene.items.updateItems(
+            [item.id],
+            items => {
+                for (const i of items) {
+
+                    if (i.type === 'IMAGE' && i.metadata[key]) {
+                        i.image = i.metadata[key];
+                        delete i.metadata[key];
+                    }
+                }
+            }
+        );
+
+        status('Token restaurado.');
+
+    } catch (e) {
+        status(e.message);
+    }
+};
+
+// CERRAR CINEMÁTICA
+
+$('close').onclick = () => {
+    OBR.modal.close('local.cinematic/modal');
+};
+
+</script>
+</body>
+</html>
