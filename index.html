@@ -66,7 +66,7 @@ label {
 <body>
 
 <h2>Cinematic Transformations</h2>
-<p class="version">Versión 0.2</p>
+<p class="version">Versión 0.3</p>
 <p>Selecciona un token en el mapa.</p>
 
 <label>
@@ -122,7 +122,7 @@ function saveSettings() {
 function loadSettings() {
     const defaults = {
         image: 'https://jxaito.github.io/cinematic-transformations/yoseidemonio3.png',
-        video: 'https://jxaito.github.io/cinematic-transformations/Yosei_transformacion_15s%20%281%29.webm',
+        video: 'https://jxaito.github.io/cinematic-transformations/Yosei_cuerpo_entero.webm',
         duration: 15
     };
 
@@ -138,9 +138,27 @@ function loadSettings() {
 
     const settings = {...defaults, ...saved};
 
+    // Recuperar valores si los campos están vacíos
+
+    if (!settings.image) {
+        settings.image = defaults.image;
+    }
+
+    if (!settings.video) {
+        settings.video = defaults.video;
+    }
+
+    // Sustituir automáticamente el vídeo antiguo
+
+    if (settings.video.includes('Yosei_transformacion_15s')) {
+        settings.video = defaults.video;
+    }
+
     $('image').value = settings.image;
     $('video').value = settings.video;
     $('duration').value = settings.duration;
+
+    saveSettings();
 }
 
 loadSettings();
@@ -152,7 +170,14 @@ loadSettings();
 // VALIDAR URL
 
 function url(id) {
-    const u = new URL($(id).value);
+
+    const value = $(id).value.trim();
+
+    if (!value) {
+        throw Error('Introduce una URL válida.');
+    }
+
+    const u = new URL(value);
 
     if (u.protocol !== 'https:') {
         throw Error('Usa una URL HTTPS');
@@ -198,7 +223,7 @@ OBR.onReady(() => {
     });
 });
 
-// MOSTRAR CINEMÁTICA
+// MOSTRAR CINEMÁTICA TRANSPARENTE
 
 async function show(data) {
 
@@ -206,13 +231,15 @@ async function show(data) {
 
     cinemaURL.searchParams.set('video', data.video);
     cinemaURL.searchParams.set('duration', data.duration);
-    cinemaURL.searchParams.set('v', '02');
+    cinemaURL.searchParams.set('v', '03');
 
     await OBR.modal.open({
         id: 'local.cinematic/modal',
         url: cinemaURL.href,
-        width: 650,
-        height: 650
+        width: 800,
+        height: 800,
+        hidePaper: true,
+        hideBackdrop: true
     });
 }
 
