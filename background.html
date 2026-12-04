@@ -1,0 +1,68 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+</head>
+<body>
+<script type="module">
+import OBR from 'https://esm.sh/@owlbear-rodeo/sdk@2';
+
+const channel='local.cinematic/v04';
+const modal='local.cinematic/modal';
+
+OBR.onReady(()=>{
+ OBR.broadcast.onMessage(channel,async({data})=>{
+  try{
+   if(!data)return;
+
+   if(data.type==='close'){
+    await OBR.modal.close(modal);
+    return;
+   }
+
+   if(data.type!=='play')return;
+
+   const video=new URL(data.video);
+   if(video.protocol!=='https:')return;
+
+   const duration=Math.max(1,Math.min(60,Number(data.duration)||15));
+   const size=Math.max(400,Math.min(1200,Number(data.size)||800));
+   const startAt=Number(data.startAt);
+
+   if(!Number.isFinite(startAt))return;
+   if(startAt+duration*1000<Date.now())return;
+
+   const settings={
+    video:video.href,
+    duration,
+    size,
+    startAt,
+    sound:Boolean(data.sound),
+    volume:Math.max(0,Math.min(100,Number(data.volume)||0)),
+    shake:Boolean(data.shake),
+    particles:Boolean(data.particles)
+   };
+
+   const url=new URL('cinema.html',location.href);
+   url.searchParams.set('v','04');
+   url.searchParams.set('data',JSON.stringify(settings));
+
+   await OBR.modal.open({
+    id:modal,
+    url:url.href,
+    width:size,
+    height:size,
+    hidePaper:true,
+    hideBackdrop:true,
+    disablePointerEvents:true
+   });
+
+  }catch(e){
+   console.error('Cinematic Transformations:',e);
+  }
+ });
+});
+</script>
+</body>
+</html>
