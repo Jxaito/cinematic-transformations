@@ -25,12 +25,16 @@ button:disabled{opacity:.5;cursor:wait}
 hr{border:0;border-top:1px solid #665579}
 #status{color:#cbb5ed;white-space:pre-wrap}
 .primary{background:#7845ba;font-weight:bold}
+input[type="range"]{accent-color:#a27bdc}
+::-webkit-scrollbar{width:7px}
+::-webkit-scrollbar-track{background:#211b2c}
+::-webkit-scrollbar-thumb{background:#665579;border-radius:8px}
 </style>
 </head>
 <body>
 
 <h2>Cinematic Transformations</h2>
-<p class="version">Versión 0.4</p>
+<p class="version">Versión 0.4.1</p>
 
 <label>Perfil del personaje</label>
 <select id="profiles"></select>
@@ -103,6 +107,7 @@ Mostrar a todos los jugadores
 <p id="status">Conectando...</p>
 
 <script type="module">
+
 import OBR from 'https://esm.sh/@owlbear-rodeo/sdk@2';
 
 const $ = id => document.getElementById(id);
@@ -136,117 +141,432 @@ let profiles = [defaults];
 let active = 0;
 let ready = false;
 let busy = false;
+let audioContext = null;
+let currentSound = null;
+let audioTimer = null;
+
+// MOTOR DE SONIDO
+
+function unlockAudio(){
+
+ try{
+
+  if(!audioContext || audioContext.state === 'closed'){
+
+   const AudioClass =
+    window.AudioContext || window.webkitAudioContext;
+
+   audioContext = new AudioClass();
+
+  }
+
+  return audioContext.resume().then(
+   ()=>audioContext.state === 'running',
+   ()=>false
+  );
+
+ }catch(e){
+
+  console.warn('Audio no disponible:',e);
+  return Promise.resolve(false);
+
+ }
+
+}
+
+function stopSound(){
+
+ if(audioTimer !== null){
+  clearTimeout(audioTimer);
+  audioTimer = null;
+ }
+
+ if(currentSound){
+
+  try{currentSound.bass.stop()}catch(e){}
+  try{currentSound.noise.stop()}catch(e){}
+  try{currentSound.master.disconnect()}catch(e){}
+
+  currentSound = null;
+
+ }
+
+}
+
+function playTransformationSound(duration,volume,startAt){
+
+ if(!audioContext || audioContext.state !== 'running'){
+  return false;
+ }
+
+ stopSound();
+
+ const audio = audioContext;
+
+ const delay = Math.max(0,(startAt-Date.now())/1000);
+ const t = audio.currentTime + delay;
+
+ duration = Math.max(1,Math.min(60,duration));
+
+ const master = audio.createGain();
+
+ master.gain.value = Math.max(
+  0,Math.min(100,volume)
+ ) / 100 * .35;
+
+ master.connect(audio.destination);
+
+ // ENERGÍA GRAVE
+
+ const bass = audio.createOscillator();
+ const bassGain = audio.createGain();
+
+ bass.type = 'sawtooth';
+
+ bass.frequency.setValueAtTime(35,t);
+
+ bass.frequency.exponentialRampToValueAtTime(
+  95,t+duration*.6
+ );
+
+ bass.frequency.exponentialRampToValueAtTime(
+  25,t+duration
+ );
+
+ bassGain.gain.setValueAtTime(.001,t);
+
+ bassGain.gain.linearRampToValueAtTime(
+  .5,t+duration*.15
+ );
+
+ bassGain.gain.exponentialRampToValueAtTime(
+  .001,t+duration
+ );
+
+ const bassFilter = audio.createBiquadFilter();
+
+ bassFilter.type = 'lowpass';
+ bassFilter.frequency.value = 240;
+
+ bass.connect(bassFilter);
+ bassFilter.connect(bassGain);
+ bassGain.connect(master);
+
+ // RUIDO DE ENERGÍA OSCURA
+
+ const buffer = audio.createBuffer(
+  1,
+  Math.floor(audio.sampleRate*duration),
+  audio.sampleRate
+ );
+
+ const samples = buffer.getChannelData(0);
+
+ for(let i=0;i<samples.length;i++){
+  samples[i]=Math.random()*2-1;
+ }
+
+ const noise = audio.createBufferSource();
+ noise.buffer = buffer;
+
+ const filter = audio.createBiquadFilter();
+
+ filter.type='lowpass';
+
+ filter.frequency.setValueAtTime(100,t);
+
+ filter.frequency.linearRampToValueAtTime(
+  850,t+duration*.65
+ );
+
+ filter.frequency.linearRampToValueAtTime(
+  60,t+duration
+ );
+
+ const noiseGain = audio.createGain();
+
+ noiseGain.gain.setValueAtTime(.001,t);
+
+ noiseGain.gain.linearRampToValueAtTime(
+  .7,t+duration*.65
+ );
+
+ noiseGain.gain.exponentialRampToValueAtTime(
+  .001,t+duration
+ );
+
+ noise.connect(filter);
+ filter.connect(noiseGain);
+ noiseGain.connect(master);
+
+ currentSound = {bass,noise,master};
+
+ bass.start(t);
+ noise.start(t);
+
+ bass.stop(t+duration);
+ noise.stop(t+duration);
+
+ bass.onended=()=>{
+
+  try{master.disconnect()}catch(e){}
+
+  if(currentSound && currentSound.bass===bass){
+   currentSound=null;
+  }
+
+ };
+
+ return true;
+
+}
+
+// RECUPERAR PERFILES
 
 try {
- const saved = JSON.parse(localStorage.getItem(storage));
- if(saved && Array.isArray(saved.profiles) && saved.profiles.length){
+
+ const saved = JSON.parse(
+  localStorage.getItem(storage)
+ );
+
+ if(saved && Array.isArray(saved.profiles)
+ && saved.profiles.length){
+
   profiles = saved.profiles;
-  active = Math.max(0,Math.min(profiles.length-1,Number(saved.active)||0));
+
+  active = Math.max(
+   0,
+   Math.min(
+    profiles.length-1,
+    Number(saved.active)||0
+   )
+  );
+
  }
+
 }catch(e){console.warn(e)}
 
 function persist(){
+
  try{
-  localStorage.setItem(storage,JSON.stringify({profiles,active}));
- }catch(e){status('No se pudo guardar la configuración.')}
+
+  localStorage.setItem(
+   storage,
+   JSON.stringify({profiles,active})
+  );
+
+ }catch(e){
+
+  status('No se pudo guardar la configuración.');
+
+ }
+
 }
 
 function read(){
+
  const data={};
+
  for(const id of fields){
+
   const el=$(id);
-  data[id]=el.type==='checkbox'?el.checked:el.value;
+
+  data[id]=el.type==='checkbox'
+   ?el.checked:el.value;
+
  }
- data.duration=Math.max(1,Math.min(60,Number(data.duration)||15));
- data.size=Math.max(400,Math.min(1200,Number(data.size)||800));
- data.volume=Math.max(0,Math.min(100,Number(data.volume)||0));
+
+ data.duration=Math.max(
+  1,Math.min(60,Number(data.duration)||15)
+ );
+
+ data.size=Math.max(
+  400,Math.min(1200,Number(data.size)||800)
+ );
+
+ data.volume=Math.max(
+  0,Math.min(100,Number(data.volume)||0)
+ );
+
  return data;
+
 }
 
 function render(){
+
  $('profiles').replaceChildren();
+
  profiles.forEach((p,i)=>{
+
   const option=document.createElement('option');
+
   option.value=i;
   option.textContent=p.name;
+
   $('profiles').append(option);
+
  });
+
  $('profiles').value=active;
+
  const p={...defaults,...profiles[active]};
+
  for(const id of fields){
+
   const el=$(id);
-  if(el.type==='checkbox')el.checked=Boolean(p[id]);
-  else el.value=p[id];
+
+  if(el.type==='checkbox'){
+   el.checked=Boolean(p[id]);
+  }else{
+   el.value=p[id];
+  }
+
  }
+
 }
 
 function autoSave(){
+
  const p=read();
- if(p.name.trim())profiles[active]=p;
+
+ // Conservar el nombre del perfil hasta pulsar Guardar.
+
+ p.name=profiles[active].name;
+
+ profiles[active]=p;
+
  persist();
+
 }
 
 render();
 
 for(const id of fields.filter(id=>id!=='name')){
+
  $(id).addEventListener('change',autoSave);
+
 }
 
 $('profiles').onchange=()=>{
+
  active=Number($('profiles').value);
+
  render();
  persist();
+
 };
 
 $('save').onclick=()=>{
+
  const p=read();
+
  p.name=p.name.trim();
- if(!p.name)return status('Introduce un nombre.');
+
+ if(!p.name){
+  return status('Introduce un nombre.');
+ }
+
  const i=profiles.findIndex(x=>x.name===p.name);
- if(i>=0){profiles[i]=p;active=i}
- else{profiles.push(p);active=profiles.length-1}
+
+ if(i>=0){
+
+  profiles[i]=p;
+  active=i;
+
+ }else{
+
+  profiles.push(p);
+  active=profiles.length-1;
+
+ }
+
  persist();
  render();
+
  status('Perfil guardado.');
+
 };
 
 $('remove').onclick=()=>{
+
  if(busy)return;
- if(profiles.length===1)return status('Conserva al menos un perfil.');
+
+ if(profiles.length===1){
+  return status('Conserva al menos un perfil.');
+ }
+
  if(!confirm('¿Eliminar este perfil?'))return;
+
  profiles.splice(active,1);
+
  active=0;
+
  persist();
  render();
+
 };
 
+// VALIDAR URL
+
 function https(value){
+
  const u=new URL(value.trim());
- if(u.protocol!=='https:')throw Error('Utiliza una URL HTTPS.');
+
+ if(u.protocol!=='https:'){
+  throw Error('Utiliza una URL HTTPS.');
+ }
+
  return u.href;
+
 }
 
+// SELECCIONAR TOKEN
+
 async function selected(){
+
  const ids=await OBR.player.getSelection();
- if(!ids||ids.length!==1)throw Error('Selecciona exactamente un token.');
+
+ if(!ids||ids.length!==1){
+  throw Error('Selecciona exactamente un token.');
+ }
+
  const [item]=await OBR.scene.items.getItems(ids);
- if(!item||item.type!=='IMAGE')throw Error('Selecciona un token de imagen.');
+
+ if(!item||item.type!=='IMAGE'){
+  throw Error('Selecciona un token de imagen.');
+ }
+
  return item;
+
 }
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+// CONEXIÓN CON OWLBEAR
+
 OBR.onReady(()=>{
+
  ready=true;
+
  status('Conectado. Selecciona un token.');
+
 });
 
+// MOSTRAR CINEMÁTICA
+
 async function show(data){
+
  const u=new URL('cinema.html',location.href);
- u.searchParams.set('v','04');
- u.searchParams.set('data',JSON.stringify(data));
+
+ u.searchParams.set('v','041');
+
+ u.searchParams.set(
+  'data',
+  JSON.stringify(data)
+ );
 
  await OBR.modal.open({
+
   id:modal,
   url:u.href,
   width:data.size,
@@ -254,13 +574,26 @@ async function show(data){
   hidePaper:true,
   hideBackdrop:true,
   disablePointerEvents:true
+
  });
+
 }
 
+// TRANSFORMACIÓN
+
 $('go').onclick=async()=>{
+
  if(!ready||busy)return;
+
  busy=true;
+
  $('go').disabled=true;
+
+ // Desbloquear el audio directamente con el clic.
+
+ const audioReady = $('sound').checked
+  ?unlockAudio()
+  :Promise.resolve(false);
 
  let item;
  let hidden=false;
@@ -268,15 +601,20 @@ $('go').onclick=async()=>{
  let applied=false;
 
  try{
+
   const p=read();
+
   p.image=https(p.image);
   p.video=https(p.video);
+
   autoSave();
 
   item=await selected();
+
   originalVisible=item.visible;
 
   const data={
+
    type:'play',
    video:p.video,
    duration:p.duration,
@@ -286,102 +624,277 @@ $('go').onclick=async()=>{
    shake:p.shake,
    particles:p.particles,
    startAt:Date.now()+1500
+
   };
 
   status('Preparando transformación...');
 
   if(p.hide){
-   await OBR.scene.items.updateItems([item.id],items=>{
-    for(const i of items)i.visible=false;
-   });
+
+   await OBR.scene.items.updateItems(
+    [item.id],
+    items=>{
+
+     for(const i of items){
+      i.visible=false;
+     }
+
+    }
+   );
+
    hidden=true;
+
   }
 
   if(p.sync){
-   await OBR.broadcast.sendMessage(channel,data,{
-    destination:'REMOTE'
-   });
+
+   await OBR.broadcast.sendMessage(
+    channel,
+    data,
+    {destination:'REMOTE'}
+   );
+
   }
 
-  await show(data);
-  status('Reproduciendo transformación...');
+  // Reproducir el sonido desde el panel.
 
-  await wait(Math.max(0,data.startAt+data.duration*1000-Date.now()));
+  let localSound=false;
 
-  await OBR.scene.items.updateItems([item.id],items=>{
-   for(const i of items){
-    if(i.type!=='IMAGE')continue;
-    if(!i.metadata[key])i.metadata[key]=i.image;
-    i.image={...i.image,url:p.image};
-    i.visible=originalVisible;
+  if(p.sound){
+
+   const unlocked=await Promise.race([
+    audioReady,
+    wait(500).then(()=>false)
+   ]);
+
+   if(unlocked){
+
+    try{
+
+     localSound=playTransformationSound(
+      p.duration,
+      p.volume,
+      data.startAt
+     );
+
+    }catch(e){
+
+     console.warn('Error de audio:',e);
+
+    }
+
    }
+
+  }
+
+  // Evitar duplicar el sonido local.
+
+  await show({
+   ...data,
+   sound:p.sound&&!localSound
   });
+
+  status(
+   p.sound&&!localSound
+   ?'Reproduciendo transformación. Audio local no disponible.'
+   :'Reproduciendo transformación...'
+  );
+
+  await wait(
+   Math.max(
+    0,
+    data.startAt+data.duration*1000-Date.now()
+   )
+  );
+
+  await OBR.scene.items.updateItems(
+
+   [item.id],
+
+   items=>{
+
+    for(const i of items){
+
+     if(i.type!=='IMAGE')continue;
+
+     if(!i.metadata[key]){
+      i.metadata[key]=i.image;
+     }
+
+     i.image={
+      ...i.image,
+      url:p.image
+     };
+
+     i.visible=originalVisible;
+
+    }
+
+   }
+
+  );
 
   applied=true;
   hidden=false;
+
   status('Transformación aplicada.');
 
  }catch(e){
+
+  stopSound();
+
   status('Error: '+e.message);
+
  }finally{
+
   if(hidden&&!applied&&item){
+
    try{
-    await OBR.scene.items.updateItems([item.id],items=>{
-     for(const i of items)i.visible=originalVisible;
-    });
+
+    await OBR.scene.items.updateItems(
+     [item.id],
+     items=>{
+
+      for(const i of items){
+       i.visible=originalVisible;
+      }
+
+     }
+    );
+
    }catch(e){
-    status('No se pudo restaurar la visibilidad. Revisa el token.');
+
+    status(
+     'No se pudo restaurar la visibilidad. Revisa el token.'
+    );
+
    }
+
   }
+
   busy=false;
+
   $('go').disabled=false;
+
  }
+
 };
+
+// RESTAURAR TOKEN
 
 $('back').onclick=async()=>{
+
  if(!ready||busy)return;
+
  try{
+
   const item=await selected();
-  if(!item.metadata[key])throw Error('No hay imagen original guardada.');
-  await OBR.scene.items.updateItems([item.id],items=>{
-   for(const i of items){
-    if(i.type==='IMAGE'&&i.metadata[key]){
-     i.image=i.metadata[key];
-     delete i.metadata[key];
+
+  if(!item.metadata[key]){
+   throw Error('No hay imagen original guardada.');
+  }
+
+  await OBR.scene.items.updateItems(
+
+   [item.id],
+
+   items=>{
+
+    for(const i of items){
+
+     if(i.type==='IMAGE'&&i.metadata[key]){
+
+      i.image=i.metadata[key];
+
+      delete i.metadata[key];
+
+     }
+
     }
+
    }
-  });
+
+  );
+
   status('Token restaurado.');
- }catch(e){status(e.message)}
+
+ }catch(e){
+
+  status(e.message);
+
+ }
+
 };
+
+// CERRAR CINEMÁTICA
 
 $('close').onclick=async()=>{
+
  try{
+
+  stopSound();
+
   await OBR.modal.close(modal);
-  await OBR.broadcast.sendMessage(channel,{type:'close'},{destination:'REMOTE'});
-  status('Cinemática cerrada. La transformación programada continuará.');
- }catch(e){status(e.message)}
+
+  if($('sync').checked){
+
+   await OBR.broadcast.sendMessage(
+    channel,
+    {type:'close'},
+    {destination:'REMOTE'}
+   );
+
+  }
+
+  status(
+   'Cinemática cerrada. La transformación programada continuará.'
+  );
+
+ }catch(e){
+
+  status(e.message);
+
+ }
+
 };
 
+// PROBAR EL NUEVO SONIDO
+
 $('testSound').onclick=async()=>{
+
+ if(busy)return;
+
  try{
-  const ctx=new AudioContext();
-  await ctx.resume();
-  const osc=ctx.createOscillator();
-  const gain=ctx.createGain();
-  const t=ctx.currentTime;
-  osc.type='triangle';
-  osc.frequency.setValueAtTime(90,t);
-  osc.frequency.exponentialRampToValueAtTime(35,t+1.5);
-  gain.gain.setValueAtTime(.001,t);
-  gain.gain.linearRampToValueAtTime(Number($('volume').value)/400,t+.15);
-  gain.gain.exponentialRampToValueAtTime(.001,t+1.5);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start();
-  osc.stop(t+1.6);
-  osc.onended=()=>ctx.close();
- }catch(e){status('Audio bloqueado por el navegador.')}
+
+  const unlocked=await Promise.race([
+   unlockAudio(),
+   wait(1500).then(()=>false)
+  ]);
+
+  if(!unlocked){
+
+   return status(
+    'El navegador ha bloqueado el audio.'
+   );
+
+  }
+
+  playTransformationSound(
+   4,
+   Number($('volume').value),
+   Date.now()
+  );
+
+  status('Reproduciendo prueba de sonido.');
+
+ }catch(e){
+
+  status('Error de audio: '+e.message);
+
+ }
+
 };
+
 </script>
 </body>
 </html>
