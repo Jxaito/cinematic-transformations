@@ -1,10 +1,10 @@
 {
   "name": "Cinematic Transformations",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "manifest_version": 1,
-  "description": "Transformaciones cinematográficas personalizables",
+  "description": "Transformaciones cinematogr\u00e1ficas personalizables",
   "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
-  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=061",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=070",
   "permissions": [
     {
       "name": "autoplay",
@@ -14,7 +14,7 @@
   "action": {
     "title": "Cinematic Transformations",
     "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
-    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=061",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=070",
     "height": 700,
     "width": 380
   }
