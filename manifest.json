@@ -1,1 +1,14 @@
-{"name":"Cinematic Transformations","version":"0.1.0","manifest_version":1,"description":"Transformaciones cinematográficas de personajes","icon":"/icon.svg","action":{"title":"Cinematic Transformations","icon":"/icon.svg","popover":"/index.html","height":560,"width":360}}
+{
+  "name": "Cinematic Transformations",
+  "version": "0.1.1",
+  "manifest_version": 1,
+  "description": "Transformaciones cinematográficas de personajes",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
+  "action": {
+    "title": "Cinematic Transformations",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index.html",
+    "height": 560,
+    "width": 360
+  }
+}
