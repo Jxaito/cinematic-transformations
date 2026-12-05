@@ -1,10 +1,10 @@
 {
   "name": "Cinematic Transformations",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "manifest_version": 1,
-  "description": "Professional Edition 1.0",
-  "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
-  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=100",
+  "description": "Permissions & Security",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=110",
   "permissions": [
     {
       "name": "autoplay",
@@ -13,8 +13,8 @@
   ],
   "action": {
     "title": "Cinematic Transformations",
-    "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
-    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=100",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=110",
     "height": 700,
     "width": 440
   }

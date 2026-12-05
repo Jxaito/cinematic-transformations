@@ -1,4 +1,1 @@
-Cinematic Transformations 1.0
-Sube los archivos HTML, manifests y carpeta effects a GitHub Pages. Conserva icon.svg y tus archivos multimedia existentes. Instala manifest100.json.
-La copia global JSON es de respaldo manual; la importación disponible es por personaje. No incluye archivos multimedia. No hay subida directa.
-Prueba selección, fases, restauración, audio y sincronización en dos navegadores.
+1.1 experimental. Subir archivos sin borrar medios. Instalar manifest110.json. El DM asigna propietario desde Ajustes. Por defecto se usa el creador del token. Bloqueo cooperativo, no seguridad de servidor. Todos deben actualizar. Probar con DM y jugador. Restaurar copia reemplaza perfiles locales; guarda copia previa en localStorage.
