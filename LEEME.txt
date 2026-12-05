@@ -1,1 +1,1 @@
-1.1 experimental. Subir archivos sin borrar medios. Instalar manifest110.json. El DM asigna propietario desde Ajustes. Por defecto se usa el creador del token. Bloqueo cooperativo, no seguridad de servidor. Todos deben actualizar. Probar con DM y jugador. Restaurar copia reemplaza perfiles locales; guarda copia previa en localStorage.
+1.2 Character Creator. Conserva los perfiles de 1.1. Crear personaje requiere URLs HTTPS compartidas; no sube archivos. Coloca junto al token seleccionado o en coordenadas 0,0. Prueba en una sala de ensayo. No verificado en Owlbear.
