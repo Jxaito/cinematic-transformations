@@ -1,1 +1,1 @@
-1.2 Character Creator. Conserva los perfiles de 1.1. Crear personaje requiere URLs HTTPS compartidas; no sube archivos. Coloca junto al token seleccionado o en coordenadas 0,0. Prueba en una sala de ensayo. No verificado en Owlbear.
+Instalar manifest121.json. El asistente usa URLs HTTPS públicas. No borrar perfiles ni medios existentes.
