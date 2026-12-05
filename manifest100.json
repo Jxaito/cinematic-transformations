@@ -1,0 +1,21 @@
+{
+  "name": "Cinematic Transformations",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "Professional Edition 1.0",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=100",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "Reproducir efectos de sonido"
+    }
+  ],
+  "action": {
+    "title": "Cinematic Transformations",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index.html?v=100",
+    "height": 700,
+    "width": 440
+  }
+}

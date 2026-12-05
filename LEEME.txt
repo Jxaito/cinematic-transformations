@@ -1,11 +1,4 @@
-CINEMATIC TRANSFORMATIONS v0.1 — reconstrucción experimental
-
-1. Descomprime el ZIP.
-2. Aloja los archivos en un servidor web HTTPS estático (por ejemplo GitHub Pages).
-3. En Owlbear Rodeo añade una extensión personalizada usando la URL pública de manifest.json.
-4. Instala y habilita la extensión para los participantes. Abre su panel y selecciona un token editable.
-5. Introduce URLs HTTPS directas de la imagen transformada y de un vídeo MP4/WebM. Pulsa Transformar. Revertir restaura la imagen original.
-
-No incluye imágenes ni vídeos. No requiere Node.js para alojar los archivos. Depende de Internet para cargar el SDK.
-La cinemática aparece en un modal, no como objeto físico del mapa. El vídeo comienza silenciado por restricciones de reproducción automática. La sincronización es aproximada y requiere que los clientes tengan activo el receptor del panel. Los permisos del jugador pueden impedir editar tokens. El cambio conserva el objeto y sus datos salvo la imagen y los metadatos propios de la extensión; utiliza imágenes con las mismas proporciones.
-Prototipo reconstruido, no es el ZIP original. No se ha verificado el SDK en vivo ni probado en una sala real. Probar primero en una escena de prueba.
+Cinematic Transformations 1.0
+Sube los archivos HTML, manifests y carpeta effects a GitHub Pages. Conserva icon.svg y tus archivos multimedia existentes. Instala manifest100.json.
+La copia global JSON es de respaldo manual; la importación disponible es por personaje. No incluye archivos multimedia. No hay subida directa.
+Prueba selección, fases, restauración, audio y sincronización en dos navegadores.
