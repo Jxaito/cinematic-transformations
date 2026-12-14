@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id), status=s=>{const el=$('status');el.text
 const key='local.cinematic/original',channel='local.cinematic/v04',modal='local.cinematic/modal',storage='cinematic-profiles-v04';
 const base='https://jxaito.github.io/cinematic-transformations/';
 
-const uploadEndpoint='https://cinematic-media.jxaito.workers.dev/upload';
+const uploadEndpoint='https://cinematic-media.jxaito-cinematic.workers.dev/upload';
 let uploadToken='';
 function attachUpload(input,accept){
  const wrap=document.createElement('div'), button=document.createElement('button'), file=document.createElement('input'), msg=document.createElement('small');
