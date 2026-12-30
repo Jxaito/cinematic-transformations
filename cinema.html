@@ -10,10 +10,14 @@ async function updateAnchor(){
   if(token){
    const point=await OBR.viewport.transformPoint(token.position);
    const rect=stage.getBoundingClientRect();
-   media.style.left=(point.x-rect.left)+'px';
-   media.style.top=(point.y-rect.top)+'px';
+   const ox=Math.max(-500,Math.min(500,Number(d.offsetX)||0));
+   const oy=Math.max(-500,Math.min(500,Number(d.offsetY)||0));
+   const scale=Math.max(25,Math.min(200,Number(d.scale)||100))/100;
+   media.style.left=(point.x-rect.left+ox)+'px';
+   media.style.top=(point.y-rect.top+oy)+'px';
    const base=Math.max(160,Math.min(1800,Number(d.size)||800));
-   media.style.width=base+'px';
+   media.style.width=Math.max(80,Math.min(2400,base*scale))+'px';
+   media.style.transform='translate(-50%,-50%)';
   }
  }catch(e){console.warn('No se pudo actualizar el anclaje del token',e)}
  anchorFrame=requestAnimationFrame(updateAnchor);
