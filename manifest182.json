@@ -1,0 +1,21 @@
+{
+  "name": "Cinematic Transformations",
+  "version": "1.8.2",
+  "manifest_version": 1,
+  "description": "Biblioteca multimedia central y organización de funciones sin duplicados",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=182",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "Reproducir efectos de sonido"
+    }
+  ],
+  "action": {
+    "title": "Cinematic Transformations",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index182.html?v=182",
+    "height": 800,
+    "width": 640
+  }
+}
