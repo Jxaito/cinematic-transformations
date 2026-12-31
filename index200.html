@@ -746,7 +746,7 @@ async function loadSharedTemplates(){
      if(!local)throw Error('Selecciona primero la plantilla local que sustituirá a esta publicación.');
      const safe=sharedSafeTemplate(local),category=$('sharedTemplateCategory').value.trim().slice(0,40)||row.category||'General';
      await cloudRequest(sharedEndpoint+'?id=eq.'+encodeURIComponent(row.id),'PATCH',{name:safe.name,category,template:safe,updated_at:new Date().toISOString()},cloudToken(),true);
-     sharedStatus('Publicación actualizada.');await loadSharedTemplates();
+     await loadSharedTemplates();sharedStatus('Publicación actualizada correctamente.');
     });
     const deleteBtn=document.createElement('button');deleteBtn.type='button';deleteBtn.textContent='Retirar publicación';
     deleteBtn.onclick=()=>cloudAction(async()=>{
