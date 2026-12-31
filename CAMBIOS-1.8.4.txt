@@ -1,0 +1,10 @@
+Cinematic Transformations v1.8.4
+
+Basada en v1.8.3.
+- Añade un selector visual en cada efecto personalizado para elegir recursos ya guardados en la biblioteca multimedia.
+- Detecta el tipo de recurso (imagen, vídeo o audio) y lo asigna al efecto.
+- Actualiza los selectores al incorporar recursos nuevos desde la biblioteca.
+- Conserva el flujo de subida, perfiles, cuentas y reproducción existente.
+
+Publicación: subir index184.html, manifest184.json y CAMBIOS-1.8.4.txt a la raíz del repositorio GitHub Pages, conservando los archivos anteriores.
+Instalación Owlbear: https://jxaito.github.io/cinematic-transformations/manifest184.json

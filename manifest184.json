@@ -1,0 +1,21 @@
+{
+  "name": "Cinematic Transformations",
+  "version": "1.8.4",
+  "manifest_version": 1,
+  "description": "Selector visual de recursos de la biblioteca multimedia",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=184",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "Reproducir efectos de sonido"
+    }
+  ],
+  "action": {
+    "title": "Cinematic Transformations",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index184.html?v=184",
+    "height": 800,
+    "width": 640
+  }
+}
