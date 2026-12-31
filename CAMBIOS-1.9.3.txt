@@ -1,0 +1,18 @@
+Cinematic Transformations v1.9.3 — Reusable Cinematic Templates
+
+Basada en v1.9.2. Los archivos anteriores se conservan.
+
+Novedades:
+- Guardar una cinemática completa como plantilla reutilizable.
+- La plantilla conserva todas las fases del personaje.
+- Conserva recursos, URLs, posiciones, capas, tamaños, opacidad, rotación, tiempos, duraciones y fundidos por efecto.
+- Aplicar una plantilla al personaje actual reemplaza sus fases y ajustes de cinemática, pero conserva el nombre, ID y vínculo del personaje.
+- Guardar plantillas con nombre; si se vuelve a guardar el mismo nombre, se actualiza esa plantilla.
+- Eliminar plantillas desde Cinematic Studio.
+- Las plantillas se guardan localmente en el navegador de Owlbear; no se sincronizan automáticamente entre jugadores o dispositivos.
+
+Compatibilidad:
+- Se mantiene la línea temporal avanzada de 1.9.2.
+- Se mantiene el límite de 8 fases por personaje y 12 efectos por fase.
+- No se modifica cinema.html ni el reproductor compartido.
+- index197.html y manifest197.json permanecen intactos.
