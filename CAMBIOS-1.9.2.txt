@@ -1,15 +1,21 @@
 Cinematic Transformations v1.9.2 — Advanced Timeline (beta)
 
-Basada en v1.9.1.
-- Línea temporal con pista individual por recurso.
-- Reproducir/pausar el cabezal del editor y saltar a inicio/final.
-- Desplazar clips arrastrando el centro.
-- Recortar el inicio y ajustar duración arrastrando los bordes.
-- Fundidos de entrada y salida independientes por efecto, guardados con la composición.
+Basada en v1.9.1. Los archivos de la versión anterior se conservan.
+
+Novedades:
+- Línea temporal con una pista individual por recurso de imagen, vídeo o audio.
+- Cabezal de reproducción con controles para moverlo, pausar, volver al inicio y saltar al final.
+- Arrastrar el cuerpo del clip para cambiar su inicio.
+- Arrastrar el borde izquierdo para recortar el inicio conservando el final.
+- Arrastrar el borde derecho para ajustar la duración.
+- Fundidos de entrada y salida independientes por efecto, guardados dentro del perfil.
+- Previsualización desde la posición del cabezal: continúa el vídeo y el audio desde el tiempo elegido y filtra los clips que ya han terminado.
+- El reproductor aplica los fundidos por clip.
 - Colores diferenciados para vídeo, imagen y audio.
-- Compatibilidad con el formato de efectos existente; propiedades nuevas opcionales.
-- Se conserva la pestaña Animación con vídeo completo externo y la biblioteca multimedia.
+- Se conserva el formato de efectos anterior; fadeIn y fadeOut son propiedades opcionales.
+- Se mantiene la pestaña Animación con vídeo completo y la biblioteca multimedia.
 
-Instalación: subir index192.html, manifest192.json y CAMBIOS-1.9.2.txt a la raíz del repositorio. Conservar archivos previos. Instalar manifest192.json en Owlbear.
-
-Nota beta: el cabezal de previsualización visualiza el tiempo y permite editar clips; la reproducción audiovisual en tiempo real de capas se valida en Owlbear y se seguirá refinando.
+Límites:
+- Se mantiene el máximo de 12 efectos por perfil.
+- La previsualización no modifica el token del tablero.
+- Recomendado probar primero en una copia de la cinemática antes de usarla en una sesión real.
