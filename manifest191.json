@@ -1,0 +1,21 @@
+{
+  "name": "Cinematic Transformations",
+  "version": "1.9.1",
+  "manifest_version": 1,
+  "description": "Cinematic Studio: editor interactivo con movimiento, tamaño, rotación y orden de capas",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=191",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "Reproducir efectos de sonido"
+    }
+  ],
+  "action": {
+    "title": "Cinematic Transformations",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index191.html?v=191",
+    "height": 800,
+    "width": 640
+  }
+}

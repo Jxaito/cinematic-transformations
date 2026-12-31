@@ -1,0 +1,12 @@
+Cinematic Transformations v1.9.1 — Cinematic Studio Interactive Editor
+
+Basada en v1.9.0.
+- Selección de efectos directamente en el escenario.
+- Arrastrar para cambiar posición.
+- Tirador inferior derecho para redimensionar.
+- Tirador superior para rotar.
+- Controles rápidos de rotación y capa delante/detrás.
+- Controles de orden de efectos.
+- Rotación persistida en el perfil y aplicada al reproductor de cinemáticas.
+
+Publicación: subir index191.html, manifest191.json, cinema.html y este archivo a la raíz del repositorio. Conservar los archivos anteriores. Instalar manifest191.json en Owlbear.
