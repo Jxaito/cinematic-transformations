@@ -739,7 +739,23 @@ async function loadSharedTemplates(){
     renderTemplates();$('templateSelect').value=copy.id;sharedStatus('Plantilla importada a tu biblioteca local: '+copy.name);
    });
    actions.append(importBtn);
-   const preview=row.preview_url;
+   if(row.owner_id===cloudSession?.user?.id){
+    const updateBtn=document.createElement('button');updateBtn.type='button';updateBtn.textContent='Actualizar desde plantilla local';
+    updateBtn.onclick=()=>cloudAction(async()=>{
+     const local=cinematicTemplates.find(x=>x.id===$('templateSelect').value);
+     if(!local)throw Error('Selecciona primero la plantilla local que sustituirá a esta publicación.');
+     const safe=sharedSafeTemplate(local),category=$('sharedTemplateCategory').value.trim().slice(0,40)||row.category||'General';
+     await cloudRequest(sharedEndpoint+'?id=eq.'+encodeURIComponent(row.id),'PATCH',{name:safe.name,category,template:safe,updated_at:new Date().toISOString()},cloudToken(),true);
+     sharedStatus('Publicación actualizada.');await loadSharedTemplates();
+    });
+    const deleteBtn=document.createElement('button');deleteBtn.type='button';deleteBtn.textContent='Retirar publicación';
+    deleteBtn.onclick=()=>cloudAction(async()=>{
+     if(!confirm('¿Retirar «'+row.name+'» de la biblioteca comunitaria?'))return;
+     await cloudRequest(sharedEndpoint+'?id=eq.'+encodeURIComponent(row.id),'DELETE',undefined,cloudToken());
+     sharedStatus('Publicación retirada.');await loadSharedTemplates();
+    });
+    actions.append(updateBtn,deleteBtn);
+   }
    card.append(title,meta,actions);list.append(card);
   }
   sharedStatus(rows.length+' plantilla(s) pública(s) disponibles.');
