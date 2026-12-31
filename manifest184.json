@@ -2,7 +2,7 @@
   "name": "Cinematic Transformations",
   "version": "1.8.4",
   "manifest_version": 1,
-  "description": "Selector visual de recursos de la biblioteca multimedia",
+  "description": "Selector visual de recursos multimedia · corrección de formato",
   "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
   "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=184",
   "permissions": [
@@ -14,7 +14,7 @@
   "action": {
     "title": "Cinematic Transformations",
     "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
-    "popover": "https://jxaito.github.io/cinematic-transformations/index184.html?v=184",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index184.html?v=1841",
     "height": 800,
     "width": 640
   }
