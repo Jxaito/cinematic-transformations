@@ -349,7 +349,7 @@ function timeline(){
  const cursor=document.createElement('div');cursor.className='studio-playhead';cursor.style.cssText='position:absolute;top:-2px;bottom:-3px;width:2px;background:#ffe0a6;box-shadow:0 0 7px #ffc66a;left:'+Math.min(100,studioPlayhead/total*100)+'%';axis.append(cursor);tracks.append(axis);
 
  effects.forEach((e,i)=>{
-   const row=document.createElement('div');row.style.cssText='padding:7px;background:#171321;border:1px solid '+(selectedEffectIndex===i?'#a879df':'#3c334d')+';border-radius:8px';
+   const row=document.createElement('div');row.dataset.timelineEffectIndex=String(i);row.style.cssText='padding:7px;background:#171321;border:1px solid '+(selectedEffectIndex===i?'#a879df':'#3c334d')+';border-radius:8px';
    const label=document.createElement('div');label.style.cssText='display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:5px';
    const name=document.createElement('button');name.type='button';name.textContent=(e.kind==='audio'?'♫ ':e.kind==='video'?'▶ ':'▧ ')+e.name;name.style.cssText='width:auto;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:4px 6px;background:'+(selectedEffectIndex===i?'#533876':'#292236');name.onclick=()=>{selectedEffectIndex=i;visual();timeline()};label.append(name);
    const meta=document.createElement('small');meta.textContent=e.enabled?'Capa '+(e.layer==='back'?'trasera':'delantera'):'Desactivado';label.append(meta);row.append(label);
@@ -400,7 +400,7 @@ function renderTimelineFast(){
  const scrub=box.querySelector('input[type=range]');if(scrub)scrub.value=String(Math.min(total,studioPlayhead));
  const readout=$('studioTimeReadout');if(readout)readout.textContent=studioPlayhead.toFixed(1)+' s';
  const pct=Math.min(100,Math.max(0,studioPlayhead/total*100))+'%';box.querySelectorAll('.studio-playhead').forEach(x=>x.style.left=pct);
- const rows=box.querySelectorAll('div[style*="padding: 7px"]');
+ const rows=box.querySelectorAll('[data-timeline-effect-index]');
  rows.forEach((row,i)=>{const e=effects[i];if(!e)return;const track=row.children[1],clip=track?.firstElementChild;if(!clip)return;clip.style.left=Math.max(0,Math.min(100,e.start/total*100))+'%';clip.style.width=Math.max(1,Math.min(100-e.start/total*100,e.duration/total*100))+'%';const t=row.querySelector('div:last-child small');if(t)t.textContent='Inicio '+Number(e.start).toFixed(1)+' s · Duración '+Number(e.duration).toFixed(1)+' s';});
 }
 function setStudioPlayhead(value){studioPlayhead=Math.max(0,Math.min(Number($('duration').value)||15,Number(value)||0));renderTimelineFast();visual()}
