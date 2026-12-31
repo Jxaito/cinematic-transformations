@@ -1,0 +1,17 @@
+CINEMATIC TRANSFORMATIONS 1.9.4
+Biblioteca comunitaria de plantillas completas.
+
+- Añade una biblioteca online independiente de las plantillas locales.
+- Permite publicar una plantilla completa seleccionada, con todas sus fases y ajustes.
+- Permite descubrir plantillas públicas e importarlas a la biblioteca local.
+- Añade categorías y ordenación por fecha o nombre.
+- Reutiliza la sesión Supabase existente.
+- Las plantillas locales no se publican automáticamente.
+- Las plantillas importadas se guardan localmente y pueden editarse sin alterar la publicación original.
+- La política RLS limita la edición y eliminación al propietario; lectura pública solo para publicaciones.
+- Requiere ejecutar SUPABASE-194.sql en Supabase SQL Editor antes de usar la biblioteca online.
+
+Instalación de prueba:
+https://jxaito.github.io/cinematic-transformations/manifest200.json
+
+La 1.9.3 permanece intacta. cinema.html y las versiones estables anteriores no se modifican.
