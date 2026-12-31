@@ -1,0 +1,20 @@
+Cinematic Transformations v1.9.0 — Cinematic Studio Beta
+
+NOVEDADES
+- Añade una pestaña independiente Cinematic Studio.
+- Traslada el compositor de efectos personalizados a ese espacio dedicado.
+- Mantiene la biblioteca multimedia y el selector de recursos.
+- Mantiene el escenario visual para posicionar y arrastrar efectos.
+- Mantiene la línea temporal para ajustar inicio y duración.
+- Añade acciones rápidas para guardar la composición en el perfil activo y previsualizarla.
+- Mantiene intacta la pestaña Animación y la opción de reproducir un vídeo completo.
+
+INSTALACIÓN
+1. Conserva los archivos de versiones anteriores.
+2. Sube index190.html y manifest190.json a la raíz del repositorio GitHub Pages.
+3. No elimines index184.html ni manifest184.json.
+4. Instala/actualiza Owlbear con:
+   https://jxaito.github.io/cinematic-transformations/manifest190.json
+
+NOTA
+Esta es una primera beta del espacio de trabajo. Los recursos y composiciones continúan vinculados al perfil activo y al sistema de efectos existente. La biblioteca compartida no se modifica.

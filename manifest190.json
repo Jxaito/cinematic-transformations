@@ -1,0 +1,21 @@
+{
+  "name": "Cinematic Transformations",
+  "version": "1.9.0",
+  "manifest_version": 1,
+  "description": "Cinematic Studio beta: composición visual de efectos y línea temporal",
+  "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+  "background_url": "https://jxaito.github.io/cinematic-transformations/background.html?v=190",
+  "permissions": [
+    {
+      "name": "autoplay",
+      "reason": "Reproducir efectos de sonido"
+    }
+  ],
+  "action": {
+    "title": "Cinematic Transformations",
+    "icon": "https://jxaito.github.io/cinematic-transformations/icon110.svg",
+    "popover": "https://jxaito.github.io/cinematic-transformations/index190.html?v=190",
+    "height": 800,
+    "width": 640
+  }
+}
