@@ -734,7 +734,11 @@ async function loadSharedTemplates(){
    importBtn.onclick=()=>cloudAction(async()=>{
     const data=await cloudRequest(sharedEndpoint+'?id=eq.'+encodeURIComponent(row.id)+'&select=template','GET',undefined,cloudToken());
     if(data.length!==1)throw Error('La plantilla ya no está disponible.');
-    const incoming=sharedSafeTemplate(data[0].template);const copy={id:'tpl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:incoming.name+' (importada)',phases:clone(incoming.phases),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+    const incoming=sharedSafeTemplate(data[0].template);
+    const importedBase=/\s*\(importada\)\s*$/i.test(incoming.name)?incoming.name.trim():incoming.name.trim()+' (importada)';
+    let importedName=importedBase;let suffix=2;
+    while(cinematicTemplates.some(t=>(t.name||'').trim().toLocaleLowerCase('es')===importedName.toLocaleLowerCase('es'))){importedName=importedBase+' ('+suffix+++')';}
+    const copy={id:'tpl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:importedName,phases:clone(incoming.phases),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
     cinematicTemplates.push(copy);if(!saveTemplates()){cinematicTemplates.pop();throw Error('No se pudo guardar en la biblioteca local.');}
     renderTemplates();$('templateSelect').value=copy.id;sharedStatus('Plantilla importada a tu biblioteca local: '+copy.name);
    });
